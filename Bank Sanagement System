@@ -1,0 +1,348 @@
+include <iostream>
+#include <string>
+using namespace std;
+
+struct BankAccount {
+    int accountNumber;
+    string name;
+    int age;
+    float balance;
+};
+
+int main() {
+
+    BankAccount accounts[100];
+
+    int count = 0;
+    int choice;
+
+    do {
+        cout << "\n===== BANK MANAGEMENT SYSTEM =====\n";
+        cout << "1. Create Account\n";
+        cout << "2. Display All Accounts\n";
+        cout << "3. Search Account\n";
+        cout << "4. Deposit Money\n";
+        cout << "5. Withdraw Money\n";
+        cout << "6. Transfer Money\n";
+        cout << "7. Check Account Balance\n";
+        cout << "8. Delete Account\n";
+        cout << "9. Exit\n";
+
+        cout << "Enter your choice: ";
+
+        if (!(cin >> choice)) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cout << "Please enter a number!\n";
+            continue;
+        }
+
+        
+        if (choice == 1) {
+
+            if (count == 100) {
+                cout << "Bank account storage is full!\n";
+                continue;
+            }
+
+            int number;
+            bool exists = false;
+
+            cout << "Enter account number: ";
+            cin >> number;
+
+            for (int i = 0; i < count; i++) {
+                if (accounts[i].accountNumber == number) {
+                    exists = true;
+                    break;
+                }
+            }
+
+            if (exists) {
+                cout << "Account number already exists!\n";
+            }
+            else {
+                accounts[count].accountNumber = number;
+
+                cout << "Enter account holder name: ";
+                cin >> accounts[count].name;
+
+                cout << "Enter age: ";
+                cin >> accounts[count].age;
+
+                cout << "Enter initial deposit: ";
+                cin >> accounts[count].balance;
+
+                if (accounts[count].balance < 0) {
+                    cout << "Invalid initial deposit!\n";
+                }
+                else if (accounts[count].age < 18) {
+                    cout << "Account holder must be at least 18!\n";
+                }
+                else {
+                    count++;
+                    cout << "Account created successfully!\n";
+                }
+            }
+        }
+
+        
+        else if (choice == 2) {
+
+            if (count == 0) {
+                cout << "No accounts available!\n";
+            }
+            else {
+                for (int i = 0; i < count; i++) {
+                    cout << "\nAccount " << i + 1 << endl;
+                    cout << "Account Number: "
+                         << accounts[i].accountNumber << endl;
+                    cout << "Name: "
+                         << accounts[i].name << endl;
+                    cout << "Age: "
+                         << accounts[i].age << endl;
+                    cout << "Balance: "
+                         << accounts[i].balance << " ETB\n";
+                }
+            }
+        }
+
+        
+        else if (choice == 3) {
+
+            int number;
+            bool found = false;
+
+            cout << "Enter account number to search: ";
+            cin >> number;
+
+            for (int i = 0; i < count; i++) {
+
+                if (accounts[i].accountNumber == number) {
+
+                    cout << "\nAccount found!\n";
+                    cout << "Name: " << accounts[i].name << endl;
+                    cout << "Age: " << accounts[i].age << endl;
+                    cout << "Balance: "
+                         << accounts[i].balance << " ETB\n";
+
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                cout << "Account not found!\n";
+            }
+        }
+
+    
+        else if (choice == 4) {
+
+            int number;
+            bool found = false;
+
+            cout << "Enter account number: ";
+            cin >> number;
+
+            for (int i = 0; i < count; i++) {
+
+                if (accounts[i].accountNumber == number) {
+
+                    float amount;
+
+                    cout << "Enter deposit amount: ";
+                    cin >> amount;
+
+                    if (amount <= 0) {
+                        cout << "Invalid deposit amount!\n";
+                    }
+                    else {
+                        accounts[i].balance += amount;
+
+                        cout << "Deposit successful!\n";
+                        cout << "New balance: "
+                             << accounts[i].balance << " ETB\n";
+                    }
+
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                cout << "Account not found!\n";
+            }
+        }
+        else if (choice == 5) {
+
+            int number;
+            bool found = false;
+
+            cout << "Enter account number: ";
+            cin >> number;
+
+            for (int i = 0; i < count; i++) {
+
+                if (accounts[i].accountNumber == number) {
+
+                    float amount;
+
+                    cout << "Enter withdrawal amount: ";
+                    cin >> amount;
+
+                    if (amount <= 0) {
+                        cout << "Invalid withdrawal amount!\n";
+                    }
+                    else if (amount > accounts[i].balance) {
+                        cout << "Insufficient balance!\n";
+                    }
+                    else {
+                        accounts[i].balance -= amount;
+
+                        cout << "Withdrawal successful!\n";
+                        cout << "Remaining balance: "
+                             << accounts[i].balance << " ETB\n";
+                    }
+
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                cout << "Account not found!\n";
+            }
+        }
+
+    
+        else if (choice == 6) {
+
+            int sender, receiver;
+            float amount;
+
+            int senderIndex = -1;
+            int receiverIndex = -1;
+
+            cout << "Enter sender account number: ";
+            cin >> sender;
+
+            cout << "Enter receiver account number: ";
+            cin >> receiver;
+
+            for (int i = 0; i < count; i++) {
+
+                if (accounts[i].accountNumber == sender) {
+                    senderIndex = i;
+                }
+
+                if (accounts[i].accountNumber == receiver) {
+                    receiverIndex = i;
+                }
+            }
+
+            if (senderIndex == -1 || receiverIndex == -1) {
+                cout << "One or both accounts were not found!\n";
+            }
+            else if (senderIndex == receiverIndex) {
+                cout << "Cannot transfer to the same account!\n";
+            }
+            else {
+
+                cout << "Enter transfer amount: ";
+                cin >> amount;
+
+                if (amount <= 0) {
+                    cout << "Invalid transfer amount!\n";
+                }
+                else if (amount > accounts[senderIndex].balance) {
+                    cout << "Insufficient balance!\n";
+                }
+                else {
+                    accounts[senderIndex].balance -= amount;
+                    accounts[receiverIndex].balance += amount;
+
+                    cout << "Transfer successful!\n";
+
+                    cout << "Sender's new balance: "
+                         << accounts[senderIndex].balance << " ETB\n";
+
+                    cout << "Receiver's new balance: "
+                         << accounts[receiverIndex].balance << " ETB\n";
+                }
+            }
+        }
+
+    
+        else if (choice == 7) {
+
+            int number;
+            bool found = false;
+
+            cout << "Enter account number: ";
+            cin >> number;
+
+            for (int i = 0; i < count; i++) {
+
+                if (accounts[i].accountNumber == number) {
+
+                    cout << "Account holder: "
+                         << accounts[i].name << endl;
+
+                    cout << "Current balance: "
+                         << accounts[i].balance << " ETB\n";
+
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                cout << "Account not found!\n";
+            }
+        }
+
+    
+        else if (choice == 8) {
+
+            int number;
+            bool found = false;
+
+            cout << "Enter account number to delete: ";
+            cin >> number;
+
+            for (int i = 0; i < count; i++) {
+
+                if (accounts[i].accountNumber == number) {
+
+                    for (int j = i; j < count - 1; j++) {
+                        accounts[j] = accounts[j + 1];
+                    }
+
+                    count--;
+
+                    found = true;
+
+                    cout << "Account deleted successfully!\n";
+                    break;
+                }
+            }
+
+            if (!found) {
+                cout << "Account not found!\n";
+            }
+        }
+
+        
+        else if (choice == 9) {
+            cout << "Thank you for using our bank system!\n";
+        }
+
+        else {
+            cout << "Invalid choice! Please try again.\n";
+        }
+
+    } while (choice != 9);
+
+    return 0;
+}
